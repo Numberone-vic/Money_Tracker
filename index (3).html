@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Summer Money Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface2: #eceae4;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1a18;
+      --text2: #6b6960;
+      --text3: #a09e97;
+      --blue: #1a5fc8;
+      --blue-bg: #e8f0fc;
+      --blue-text: #0e3a7a;
+      --teal: #0e8a62;
+      --teal-bg: #e0f5ed;
+      --teal-text: #075c40;
+      --red: #c0281e;
+      --red-bg: #fcecea;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-family: 'DM Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 5px;
+    }
+
+    .big-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* Input section */
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-row label {
+      font-size: 13px;
+      color: var(--text2);
+      white-space: nowrap;
+    }
+
+    .amount-input {
+      flex: 1;
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 400;
+      padding: 6px 0;
+      border: none;
+      border-bottom: 1.5px solid var(--border2);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    .amount-input:focus {
+      border-bottom-color: var(--blue);
+    }
+
+    .amount-input::placeholder {
+      color: var(--text3);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1rem 0;
+    }
+
+    /* Breakdown grid */
+    .breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .b-item {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .b-item.primary {
+      background: var(--blue-bg);
+    }
+
+    .b-label {
+      font-size: 11px;
+      color: var(--text3);
+    }
+
+    .b-item.primary .b-label {
+      color: var(--blue-text);
+      opacity: 0.7;
+    }
+
+    .b-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .b-item.primary .b-val {
+      color: var(--blue-text);
+    }
+
+    /* Progress */
+    .progress-wrap {
+      background: var(--surface2);
+      border-radius: 3px;
+      height: 4px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .prog-blue { background: var(--blue); }
+    .prog-teal { background: var(--teal); }
+
+    .prog-label {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--text3);
+    }
+
+    .rent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--teal-bg);
+      color: var(--teal-text);
+      letter-spacing: 0.04em;
+    }
+
+    .rent-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .rent-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .rent-goal {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    /* Mini grid */
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 0.75rem;
+    }
+
+    .mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+
+    .mini-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    }
+
+    button:hover { background: var(--surface2); }
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover { background: #333330; border-color: #333330; }
+
+    .btn-primary:disabled {
+      background: var(--border2);
+      border-color: transparent;
+      color: var(--text3);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger { color: var(--red); border-color: rgba(192,40,30,0.2); }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    .btn-danger-confirm {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+    }
+
+    .btn-danger-confirm:hover { background: #a0211a; }
+
+    .status {
+      font-size: 11px;
+      color: var(--text3);
+      margin-left: auto;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .confirm-text {
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'DM Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>summer_money_tracker</h1>
+      <p>Enter each paycheck — see exactly where it goes.</p>
+    </header>
+
+    <div class="input-card">
+      <div class="input-row">
+        <label>$</label>
+        <input
+          class="amount-input"
+          type="number"
+          id="paycheckInput"
+          placeholder="0.00"
+          min="0"
+          step="1"
+          oninput="updateBreakdown()"
+          onkeydown="handleKey(event)"
+          autocomplete="off"
+        >
+      </div>
+      <div id="breakdownSection" style="display:none;">
+        <hr class="divider">
+        <div class="breakdown">
+          <div class="b-item primary">
+            <span class="b-label">Rent / bills</span>
+            <span class="b-val" id="bRent">—</span>
+          </div>
+          <div class="b-item">
+            <span class="b-label">Growth (50%)</span>
+            <span class="b-val" id="bGrowth">—</span>
+          </div>
+          <div class="b-item">
+            <span class="b-label">Spending (30%)</span>
+            <span class="b-val" id="bSpending">—</span>
+          </div>
+          <div class="b-item">
+            <span class="b-label">Network+ (20%)</span>
+            <span class="b-val" id="bCert">—</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="addBtn" onclick="addPaycheck()">Log this paycheck</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Total earned</div>
+      <div class="big-num" id="balanceDisplay">$0</div>
+      <div class="sub" id="paycheckCount">0 paychecks logged</div>
+    </div>
+
+    <div class="card">
+      <div class="rent-header">
+        <div class="label">Rent / bills</div>
+        <span id="rentBadge"></span>
+      </div>
+      <div class="rent-amount">
+        <span class="rent-num" id="rentDisplay">$0</span>
+        <span class="rent-goal">of $4,300</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar prog-blue" id="rentBar" style="width:0%"></div>
+      </div>
+      <div class="prog-label">
+        <span id="rentPct">0%</span>
+        <span id="rentRemain">$4,300 to go</span>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="mini">
+        <div class="label">Growth</div>
+        <div class="mini-num" id="growthDisplay">$0</div>
+      </div>
+      <div class="mini">
+        <div class="label">Spending</div>
+        <div class="mini-num" id="spendingDisplay">$0</div>
+      </div>
+      <div class="mini">
+        <div class="label">Network+</div>
+        <div class="mini-num" id="certDisplay">$0</div>
+        <div class="progress-wrap">
+          <div class="progress-bar prog-teal" id="certBar" style="width:0%"></div>
+        </div>
+        <div class="prog-label">
+          <span id="certPct">0%</span>
+          <span>of $500</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" id="btnRow">
+      <button class="btn-danger" onclick="showResetConfirm()">Reset all</button>
+      <span class="status" id="status"></span>
+    </div>
+
+    <footer>data saved locally in your browser</footer>
+  </div>
+
+  <script>
+    const RENT_GOAL = 4300;
+    const CERT_GOAL = 500;
+    const STORAGE_KEY = 'summerMoneyTracker_v1';
+
+    let state = { balance: 0, rent: 0, growth: 0, spending: 0, cert: 0, count: 0 };
+
+    const $ = id => document.getElementById(id);
+    const fmtC = n => '$' + Math.round(n).toLocaleString();
+    const fmtD = n => '$' + parseFloat(n.toFixed(2)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function calcSplit(amount) {
+      const rentAdd = state.rent < RENT_GOAL ? Math.min(amount, RENT_GOAL - state.rent) : 0;
+      const rem = amount - rentAdd;
+      return { rentAdd, growth: rem * 0.5, spending: rem * 0.3, cert: rem * 0.2 };
+    }
+
+    function updateBreakdown() {
+      const val = parseFloat($('paycheckInput').value);
+      if (!val || val <= 0) {
+        $('breakdownSection').style.display = 'none';
+        return;
+      }
+      const s = calcSplit(val);
+      $('bRent').textContent = fmtC(s.rentAdd);
+      $('bGrowth').textContent = fmtD(s.growth);
+      $('bSpending').textContent = fmtD(s.spending);
+      $('bCert').textContent = fmtD(s.cert);
+      $('breakdownSection').style.display = 'block';
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter') addPaycheck();
+    }
+
+    function render() {
+      $('balanceDisplay').textContent = fmtC(state.balance);
+      $('paycheckCount').textContent = state.count + ' paycheck' + (state.count !== 1 ? 's' : '') + ' logged';
+
+      $('rentDisplay').textContent = fmtC(state.rent);
+      const rentPct = Math.min(100, (state.rent / RENT_GOAL) * 100);
+      $('rentBar').style.width = rentPct.toFixed(1) + '%';
+      $('rentPct').textContent = rentPct.toFixed(0) + '%';
+      const rentRemain = Math.max(0, RENT_GOAL - state.rent);
+      $('rentRemain').textContent = rentRemain > 0 ? fmtC(rentRemain) + ' to go' : 'Fully funded';
+      $('rentBadge').innerHTML = rentPct >= 100 ? '<span class="badge">funded</span>' : '';
+
+      $('growthDisplay').textContent = fmtD(state.growth);
+      $('spendingDisplay').textContent = fmtD(state.spending);
+      $('certDisplay').textContent = fmtD(state.cert);
+      const certPct = Math.min(100, (state.cert / CERT_GOAL) * 100);
+      $('certBar').style.width = certPct.toFixed(1) + '%';
+      $('certPct').textContent = certPct.toFixed(0) + '%';
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    }
+
+    function addPaycheck() {
+      const amount = parseFloat($('paycheckInput').value);
+      if (!amount || amount <= 0) return;
+      const s = calcSplit(amount);
+      state.rent += s.rentAdd;
+      state.growth += s.growth;
+      state.spending += s.spending;
+      state.cert += s.cert;
+      state.balance += amount;
+      state.count = (state.count || 0) + 1;
+      $('paycheckInput').value = '';
+      $('breakdownSection').style.display = 'none';
+      render();
+      save();
+      const statusEl = $('status');
+      if (statusEl) statusEl.textContent = 'saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showResetConfirm() {
+      $('btnRow').innerHTML = `
+        <span class="confirm-text">Reset everything to zero?</span>
+        <button class="btn-danger-confirm" onclick="doReset()">Yes, reset</button>
+        <button onclick="cancelReset()">Cancel</button>
+      `;
+    }
+
+    function cancelReset() {
+      $('btnRow').innerHTML = `
+        <button class="btn-danger" onclick="showResetConfirm()">Reset all</button>
+        <span class="status" id="status"></span>
+      `;
+    }
+
+    function doReset() {
+      state = { balance: 0, rent: 0, growth: 0, spending: 0, cert: 0, count: 0 };
+      try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+      $('btnRow').innerHTML = `
+        <button class="btn-danger" onclick="showResetConfirm()">Reset all</button>
+        <span class="status" id="status">reset.</span>
+      `;
+      $('paycheckInput').value = '';
+      $('breakdownSection').style.display = 'none';
+      render();
+    }
+
+    function init() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          state = {
+            balance: d.balance || 0,
+            rent: d.rent || 0,
+            growth: d.growth || 0,
+            spending: d.spending || 0,
+            cert: d.cert || 0,
+            count: d.count || 0
+          };
+        }
+      } catch(e) {}
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
